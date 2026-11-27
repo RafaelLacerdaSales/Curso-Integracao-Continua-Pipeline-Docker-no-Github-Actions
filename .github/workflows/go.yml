@@ -33,9 +33,15 @@ jobs:
       - name: Create-DB
         run: |
           docker compose up -d
+          for i in $(seq 1 30); do
+            if docker compose exec -T postgres pg_isready -U root -d root; then
+              break
+            fi
+            echo "Aguardando Postgres..."
+            sleep 1
+          done
           docker ps -a
           docker compose logs postgres
-
       - name: Test
         run: go test -v ./...
 
